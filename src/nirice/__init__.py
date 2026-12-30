@@ -1,5 +1,5 @@
-"""nirice：Niri + Noctalia Wayland 桌面美化、终端联动与迁移工具箱。"""
+"""nirice：声明式 Niri 配置同步，以及 Noctalia、终端和跨机迁移工具。"""
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = ["__version__"]

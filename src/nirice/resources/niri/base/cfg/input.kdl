@@ -1,0 +1,28 @@
+// ────────────── 输入设备（由 nirice 管理）──────────────
+// https://github.com/YaLTeR/niri/wiki/Configuration:-Input
+
+input {
+    keyboard {
+        xkb {
+            // 如需强制键盘布局，取消注释并修改
+            // layout "us"
+        }
+        numlock
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+    }
+
+    mouse {
+        // 如需关闭鼠标加速，取消注释
+        accel-profile "flat"
+        // accel-speed 0.0
+    }
+
+    // 输入焦点跟随指针移动，但指针滚动不触发自动切焦点。
+    focus-follows-mouse max-scroll-amount="0%"
+
+    workspace-auto-back-and-forth
+}

@@ -1,7 +1,7 @@
 [project]
 name = "nirice"
-version = "0.2.0"
-description = "Niri + Noctalia Wayland desktop rice, terminal theming & cross-machine migration toolkit"
+version = "0.3.0"
+description = "Synchronize declarative Niri configuration with validation, Noctalia integration and desktop snapshots"
 readme = "README.md"
 authors = [
     { name = "nirice contributors" }

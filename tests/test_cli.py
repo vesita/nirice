@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import tomllib
 from pathlib import Path
 
 from typer.testing import CliRunner
 
+from nirice import __version__
 from nirice.cli import app
 
 runner = CliRunner()
@@ -18,11 +20,18 @@ def test_root_help_lists_all_groups() -> None:
         assert group in result.output
 
 
+def test_runtime_version_matches_project_metadata() -> None:
+    pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    metadata = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+    assert __version__ == metadata["project"]["version"]
+
+
 def test_niri_subcommands_present() -> None:
     result = runner.invoke(app, ["niri", "--help"])
     assert result.exit_code == 0
-    for command in ("apply", "check", "reload", "diff", "keybinds", "animation", "outputs", "workspaces"):
+    for command in ("sync", "check", "reload", "diff", "keybinds", "animations", "outputs", "workspaces"):
         assert command in result.output
+    assert "apply" not in result.output
 
 
 def test_shell_subcommands_present() -> None:
@@ -71,13 +80,13 @@ def test_niri_keybinds_listing(xdg: dict[str, Path]) -> None:
     """
     import re
 
-    from nirice.niri.catalog import MANAGED_FRAGMENTS
+    from nirice.niri import load_assets
 
     result = runner.invoke(app, ["niri", "keybinds"])
     assert result.exit_code == 0
     assert "Mod + R" in result.output
 
-    kdl = MANAGED_FRAGMENTS["keybinds.kdl"]
+    kdl = load_assets().fragments()["keybinds.kdl"]
     titles = re.findall(r'hotkey-overlay-title="([^"]+)"', kdl)
     assert titles, "预设中应存在中文标题"
 
@@ -98,15 +107,15 @@ def test_niri_keybinds_dump(tmp_path: Path) -> None:
     assert "binds {" in target.read_text(encoding="utf-8")
 
 
-def test_niri_apply_dry_run_writes_nothing(xdg: dict[str, Path]) -> None:
-    result = runner.invoke(app, ["niri", "apply", "--dry-run"])
+def test_niri_sync_dry_run_writes_nothing(xdg: dict[str, Path]) -> None:
+    result = runner.invoke(app, ["niri", "sync", "--dry-run"])
     assert result.exit_code == 0
     assert "演练模拟" in result.output
     assert not (xdg["config"] / "niri" / "config.kdl").exists()
 
 
-def test_niri_apply_with_unknown_animation_fails(xdg: dict[str, Path]) -> None:
-    result = runner.invoke(app, ["niri", "apply", "--animation", "nope", "--dry-run"])
+def test_niri_sync_with_unknown_animation_fails(xdg: dict[str, Path]) -> None:
+    result = runner.invoke(app, ["niri", "sync", "--animation", "nope", "--dry-run"])
     assert result.exit_code == 1
 
 

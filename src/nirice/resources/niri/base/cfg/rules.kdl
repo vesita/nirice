@@ -1,0 +1,73 @@
+// ────────────── 窗口与图层规则（由 nirice 管理）──────────────
+// https://github.com/YaLTeR/niri/wiki/Configuration:-Window-Rules
+
+window-rule {
+    geometry-corner-radius 16
+    clip-to-geometry true
+}
+
+// 只有浮动窗口需要阴影，平铺窗口不承担额外合成开销。
+window-rule {
+    match is-floating=true
+    shadow {
+        on
+        softness 28
+        spread -4
+        offset x=0 y=8
+        draw-behind-window false
+        color "#00000059"
+        inactive-color "#00000038"
+    }
+}
+
+// 半透明终端显式启用共享的 xray 模糊。
+window-rule {
+    match app-id=r#"^(so\.stencil\.tern|kitty|Alacritty|foot|org\.wezfurlong\.wezterm)$"#
+    background-effect {
+        blur true
+    }
+}
+
+// Noctalia 设置窗口
+window-rule {
+    match app-id="dev.noctalia.Noctalia"
+    open-floating true
+    default-column-width { proportion 0.44; }
+    default-window-height { proportion 0.82; }
+}
+
+// Lan Mouse 是连接管理工具，以独立浮动窗口显示。
+window-rule {
+    match app-id="de.feschber.LanMouse"
+    open-floating true
+    default-column-width { proportion 0.36; }
+    default-window-height { proportion 0.68; }
+}
+
+// Steam 覆盖层与提示
+window-rule {
+    match app-id="steam"
+    exclude title=r#"^[Ss]team$"#
+    open-floating true
+    background-effect {
+        blur true
+    }
+}
+
+window-rule {
+    match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+    open-focused false
+}
+
+layer-rule {
+    match namespace="^noctalia-wallpaper"
+    place-within-backdrop true
+}
+
+layer-rule {
+    match namespace="^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
+    background-effect {
+        blur true
+    }
+}

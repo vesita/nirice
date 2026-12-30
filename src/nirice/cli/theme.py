@@ -7,7 +7,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from nirice.cli.common import FAIL, OK, console, print_results
-from nirice.niri import ANIMATION_PRESETS, NiriController
+from nirice.niri import NiriController
 from nirice.noctalia import NoctaliaController
 from nirice.terminal import DEFAULT_PALETTE, TerminalController
 from nirice.theme import RICE_PRESETS
@@ -73,12 +73,22 @@ def theme_apply(
             console.print(f"  {OK if templates_ok else FAIL} [bold]模板渲染:[/bold] {templates_msg}")
 
     if not no_niri:
-        animation = ANIMATION_PRESETS.get(preset.animation_preset)
-        if animation:
-            result = niri.write_fragment("animation.kdl", animation.animations_kdl)
-            console.print(
-                f"  {OK if result.ok else FAIL} [bold]Niri 动效:[/bold] {result.describe()} ({preset.animation_preset})"
-            )
+        try:
+            results = niri.sync(preset.animation_preset)
+        except (ValueError, OSError) as exc:
+            console.print(f"  {FAIL} [bold]Niri 配置:[/bold] 同步失败: {exc}")
+            raise typer.Exit(1) from exc
+        for result in results:
+            console.print(f"  {OK} [bold]Niri {result.name}:[/bold] {result.describe()}")
+        if not dry_run and any(result.changed for result in results):
+            validated, message = niri.validate()
+            if not validated:
+                console.print(f"  {FAIL} [bold]Niri 配置:[/bold] {message}")
+                raise typer.Exit(1)
+            reloaded, message = niri.reload()
+            if not reloaded:
+                console.print(f"  {FAIL} [bold]Niri 热重载:[/bold] {message}")
+                raise typer.Exit(1)
 
     if not no_terminal:
         console.print("\n  [bold cyan]💻 终端与 Shell:[/bold cyan]")

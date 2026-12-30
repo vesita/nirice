@@ -10,6 +10,6 @@ import typer
 
 app = typer.Typer(
     name="nirice",
-    help="Niri + Noctalia Wayland 桌面美化、终端联动与跨机器迁移工具箱。",
+    help="把项目内桌面配置同步到本机，并联动 Noctalia、终端与快照。",
     add_completion=False,
 )

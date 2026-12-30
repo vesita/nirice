@@ -1,0 +1,16 @@
+// ────────────── Niri 主配置（由 nirice 管理）──────────────
+// https://github.com/YaLTeR/niri/wiki/Configuration:-Introduction
+//
+// noctalia.kdl 由 Noctalia 自动生成（焦点环/边框/标签指示器配色），
+// 请不要删除下面这行 include，否则外壳配色将无法联动到合成器。
+
+include "./cfg/animation.kdl"
+include "./cfg/autostart.kdl"
+include "./cfg/keybinds.kdl"
+include "./cfg/input.kdl"
+include "./cfg/display.kdl"
+include "./cfg/layout.kdl"
+include "./cfg/rules.kdl"
+include "./cfg/misc.kdl"
+
+include "noctalia.kdl" optional=true

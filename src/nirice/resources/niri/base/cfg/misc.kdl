@@ -1,0 +1,61 @@
+// ────────────── 杂项（由 nirice 管理）──────────────
+// https://github.com/YaLTeR/niri/wiki/Configuration:-Miscellaneous
+
+prefer-no-csd
+screenshot-path null
+
+environment {
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    QT_QPA_PLATFORM "wayland"
+    QT_QPA_PLATFORMTHEME "gtk3"
+    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
+    XDG_CURRENT_DESKTOP "niri"
+    XDG_SESSION_TYPE "wayland"
+    // NVIDIA 与中文输入法环境。
+    LANG "zh_CN.UTF-8"
+    LANGUAGE "zh_CN:en_US"
+    LC_ALL "zh_CN.UTF-8"
+    LIBVA_DRIVER_NAME "nvidia"
+    __GLX_VENDOR_LIBRARY_NAME "nvidia"
+    NVD_BACKEND "direct"
+    GDK_BACKEND "wayland,x11,*"
+    SDL_VIDEODRIVER "wayland"
+    CLUTTER_BACKEND "wayland"
+    MOZ_ENABLE_WAYLAND "1"
+    XMODIFIERS "@im=fcitx"
+    QT_IM_MODULE "fcitx"
+    // Tern 使用原生 Wayland，不设 STENCIL_DISPLAY_SERVER；
+    // 强制 X11 会经 xwayland-satellite，在窗口销毁竞态中触发 BadWindow。
+    // $TERMINAL 供 xdg-terminal-exec、文件管理器和 TUI 读取。
+    TERMINAL "tern"
+    // 空值避免 xdg-open 选择未安装的 KDE 后端。
+    KDE_FULL_SESSION ""
+    KDE_SESSION_VERSION ""
+}
+
+cursor {
+    xcursor-theme "capitaine-cursors"
+    xcursor-size 24
+}
+
+blur {
+    passes 2
+    offset 3.0
+    noise 0.02
+    saturation 1.0
+}
+
+debug {
+    // 允许 Noctalia 触发通知动作与窗口激活
+    honor-xdg-activation-with-invalid-serial
+    // NVIDIA：禁用硬件光标平面，避免光标划过悬浮层时撕裂/频闪
+    disable-cursor-plane
+}
+
+hotkey-overlay {
+    // niri 的内置动作名硬编码英文，未绑定的动作也会列进总览，
+    // 不隐藏就会混入 "(not bound) Exit niri" 这类英文条目。
+    hide-not-bound
+    // 登录时自动弹出总览，方便熟悉绑定；想关掉就取消下面这行注释。
+    // skip-at-startup
+}

@@ -1,63 +1,27 @@
-# nirice
+# Nirice
 
-**nirice** 是面向 **CachyOS / Arch Linux + Niri (Wayland) + Noctalia** 的桌面美化（Rice）与配置管理工具箱：Niri 合成器配置、Noctalia 外壳主题联动、终端与 Shell 生态、跨机器迁移，全部收在一条 CLI 里。
+**把项目内的桌面设置同步到本机，并把同一组设置迁移到其他机器。** Niri 配置以项目内声明式资源为唯一事实源；桌面上的手动修改会在同步时被覆盖。Noctalia 配色、终端设置和跨机快照各有独立命令。
 
-> 名字来源于 **niri + rice**。
+## 从现有桌面开始
 
----
-
-## 🎯 设计原则
-
-**能交给软件自动完成的，绝不手写。**
-
-这是整个项目最重要的约束，具体表现为：
-
-| 领域 | 谁负责 | 为什么 |
-| --- | --- | --- |
-| kitty / starship / niri / GTK / Qt 的**配色** | **Noctalia 官方主题模板** | 换主题/换壁纸时全生态自动联动，不会出现「一半新配色一半旧配色」 |
-| kitty 的**排版 / 磨砂 / Tab / 快捷键** | nirice | 模板只负责颜色，美学层需要显式管理 |
-| Niri 的**快捷键 / 动效 / 布局 / 规则** | nirice | 属于用户意图，不应被主题系统覆盖 |
-| 显示器输出 `display.kdl` | **用户自己** | 与硬件绑定，nirice 只在文件缺失时生成，绝不覆盖 |
-| Noctalia 状态栏位置 / 主题 / 模板开关 | nirice 写入 `settings.toml`，Noctalia 生效 | 走官方配置层，不做逆向修改 |
-
----
-
-## 🌟 核心能力
-
-1. **🪟 Niri 合成器全托管（`nirice niri`）**
-   分片式配置（`config.kdl` + `cfg/*.kdl`）统一生成与校验、热重载、显示器/工作区实时查询、动效方案切换、快捷键导出与微调。
-
-2. **🧩 Noctalia 外壳联动（`nirice shell`）**
-   状态栏位置切换、内置配色与明暗模式、面板开关，以及**主题模板编排** —— 一条命令让 kitty / starship / niri / GTK3 / GTK4 / alacritty 的配色随外壳主题自动渲染。
-
-3. **💻 终端与 Shell 生态（`nirice terminal`）**
-   Kitty 美学层（MesloLGS Nerd Font + 0.78 磨砂透明 + 圆角药丸 Tab + 分屏快捷键）、Starship 胶囊提示符布局、Fastfetch 看板；Alacritty / Ghostty / Foot / WezTerm / Zellij 优先交给 Noctalia 模板，Noctalia 缺席时自动回退到内置调色板（注册表 19 个名字、含 2 个别名，覆盖 Nord / Catppuccin / Tokyo Night / Dracula / Gruvbox / Solarized）。
-
-4. **📦 跨机器打包与还原（`nirice snapshot`）**
-   把 Niri 分片、Noctalia 设置（含状态栏位置与模板开关）、终端与 Shell 配置打成单一 `.pmz`，在新机器上 `--install-deps` 一键补齐依赖并还原，随后自动热重载 Niri / Noctalia / Kitty。
-
-5. **🏥 健康诊断（`nirice doctor` / `nirice status`）**
-   依赖审计、Nerd Font 检测、Shell 挂钩状态，以及 Niri / Noctalia / 终端的一体化状态看板。
-
----
-
-## 🚀 快速开始
-
-项目使用 [uv](https://docs.astral.sh/uv/) 管理：
+在项目目录下使用 uv 和 Python 3.12+。预检需要安装 Niri，热重载需要运行中的会话。配置面向 Niri 26.12，启动项使用 Noctalia，Mod+T 调用 tern-guard。
 
 ```bash
-git clone <repo> && cd nirice
-uv sync                      # 创建 .venv 并安装依赖
-
-uv run nirice --help
-uv run nirice status         # 桌面状态总览
-uv run nirice doctor         # 依赖与字体健康诊断
-uv run nirice install --all  # 自动补齐缺失依赖
+uv sync --locked
+uv run nirice niri diff --patch
+uv run nirice niri sync --dry-run
+uv run nirice niri sync
 ```
 
-也可以直接安装为全局命令：`uv tool install .`
+布局采用 12 像素间距，单列居中，多列在溢出时居中；高度档位也提供全高。默认 snappy 动效的开窗和关窗时长分别为 110 和 90 毫秒。
 
----
+## 修改与同步
+
+主入口在 `src/nirice/resources/niri/base/config.kdl`，输入、布局、规则、快捷键等片段在 `base/cfg/`。动效是 `animations/` 下的独立 KDL，`manifest.toml` 指定默认方案与说明。修改这些资源后运行 `nirice niri sync`；`--animation` 可为本次同步选择其他方案。
+
+`sync` 覆盖主入口及全部受管片段，包括快捷键；它不保留桌面上的手动修改，也不创建版本历史。`display.kdl` 属于当前机器的显示器，只在缺失时创建。Noctalia 生成的配色通过可选 include 加载，不纳入同步文件集。
+
+写入前会把项目文件叠加到临时配置副本，并用 `niri validate` 校验完整组合。提交时先在同目录暂存，再用原子替换更新文件；替换失败会恢复本次已经替换的文件并删除本次新建的文件。进程在执行中途被强制终止时仍可能留下跨文件混合状态，重新运行 `nirice niri sync` 可把桌面恢复到项目配置。
 
 ## 📖 常用命令
 
@@ -71,12 +35,11 @@ uv run nirice install --hooks # 只注入 Starship 提示符挂钩
 
 ### Niri 合成器
 ```bash
-uv run nirice niri diff                       # 对比磁盘现状与预设，看哪些片段被本地改过
-uv run nirice niri apply                      # 写入全部受管配置片段并热重载
-uv run nirice niri apply --no-keybinds        # 保留你自己的 keybinds.kdl
-uv run nirice niri apply --animation snappy   # 同时切换动效方案
-uv run nirice niri animations                 # 列出动效方案（arctic / snappy / silky / instant）
-uv run nirice niri keybinds --dump ./my.kdl   # 导出快捷键配置自行微调
+uv run nirice niri diff                       # 对比项目配置与当前桌面
+uv run nirice niri sync                       # 覆盖同步全部受管文件并热重载
+uv run nirice niri sync --animation arctic   # 使用指定动效同步
+uv run nirice niri animations                 # 列出可用动效方案
+uv run nirice niri keybinds --dump ./my.kdl   # 导出项目快捷键配置
 uv run nirice niri check                      # niri validate 语法校验
 uv run nirice niri outputs                    # 显示器与分辨率
 uv run nirice niri workspaces                 # 工作区状态
@@ -104,7 +67,7 @@ uv run nirice terminal export-palette dracula # 查看 16 色 ANSI 色卡
 ### 整合式 Rice 方案
 ```bash
 uv run nirice theme list                      # 列出方案
-uv run nirice theme apply nord-light          # 一键：外壳主题 + 模板渲染 + Niri 动效 + 终端
+uv run nirice theme apply nord-light          # 一键：外壳主题 + 模板渲染 + Niri 配置同步 + 终端
 ```
 
 ### 快照
@@ -124,7 +87,7 @@ uv run nirice snapshot load snapshots/my-rice.pmz --install-deps
 
 ## ⌨️ 默认快捷键设计
 
-以下绑定由 `nirice niri apply` 写入。
+以下绑定来自 `src/nirice/resources/niri/base/cfg/keybinds.kdl`，由 `nirice niri sync` 同步到桌面。
 
 | 用途 | 快捷键 | 动作 |
 | --- | --- | --- |

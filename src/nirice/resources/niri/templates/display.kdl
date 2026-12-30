@@ -1,0 +1,9 @@
+// ────────────── 显示器输出（用户自有，nirice 不覆盖）──────────────
+// 运行 `niri msg outputs` 获取正确的显示器名称，然后取消注释并修改。
+// https://github.com/YaLTeR/niri/wiki/Configuration:-Outputs
+
+// output "<显示器名>" {
+//     mode "<宽>x<高>@<刷新率>"
+//     scale <缩放倍数>
+//     transform "normal"
+// }

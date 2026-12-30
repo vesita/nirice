@@ -1,34 +1,6 @@
-"""Niri 快捷键（binds 块）预设。
-
-niri 的 hotkey overlay **没有本地化**：文案硬编码在二进制里，没有翻译文件，
-设置 LANG 也无效。因此除硬件功能键（用 `hotkey-overlay-title=null` 隐去）外，
-每条绑定都显式加上 `hotkey-overlay-title`，让 Mod+/ 弹出的总览完全显示中文。
-
-设计取舍：
-
-- **只绑单修饰键组合**：`Mod+X` 或 `Ctrl+X`。两个及以上修饰键
-  （Mod+Shift / Mod+Ctrl / Mod+Alt / Ctrl+Alt）一律不绑，唯一豁免是
-  `Mod+Shift+S`（截图并标注，因为 `Mod+S` 已被控制中心占用）。
-- **同一动作不留别名**。
-- 方向键负责跨列 / 跨工作区导航，K / J 负责列内窗口导航。二者不可互相替代：
-  `focus-window-up/down` 没有方向键版本，删掉 K / J 就再也无法在列内切窗口。
-- 长尾动作一律移除：缩放 ±10%、数字工作区、鼠标滚轮、反向循环列宽、
-  关闭显示器、壁纸选择器。
-- 对齐到边界用 `move-column-to-first/last`：niri 是滚动平铺模型，把列移到
-  最左 / 最右位置即视觉上的贴边，无需改列宽。
-- 硬件功能键（音量 / 亮度 / 媒体）保留绑定，但用 `hotkey-overlay-title=null`
-  从 Mod+/ 总览里隐去，让总览只呈现 Mod 组合键。`null` 是 niri 的显式隐藏写法，
-  与「不绑定」是两回事：功能照常可用，只是不列进总览。
-"""
-
-from __future__ import annotations
-
-# 说明：niri 一个快捷键只允许一个动作；多步操作需用 spawn-sh 串联 `niri msg action`。
-# 注意：修饰键顺序无意义 —— Mod+Ctrl+X 与 Ctrl+Mod+X 是同一个键，
-#       新增绑定后务必运行 `nirice niri check`，niri validate 会直接报出重复绑定。
-KEYBINDS_KDL = r"""// ────────────── Niri 快捷键（由 nirice 管理）──────────────
+// ────────────── Niri 快捷键（由 nirice 管理）──────────────
 // 参考：https://github.com/YaLTeR/niri/wiki/Configuration:-Key-Bindings
-// 手工修改本文件会被 `nirice niri apply` 覆盖；请改 nirice 预设或使用 --no-keybinds。
+// 项目内此文件是唯一配置源；`nirice niri sync` 会覆盖桌面副本。
 //
 // 除 11 条显式写 hotkey-overlay-title=null 的硬件键外，每条绑定都带中文标题，
 // 因此 Mod+/ 弹出的快捷键总览是纯中文的。
@@ -108,4 +80,3 @@ binds {
     XF86MonBrightnessUp           allow-when-locked=true hotkey-overlay-title=null { spawn-sh "noctalia msg brightness-up"; }
     XF86MonBrightnessDown         allow-when-locked=true hotkey-overlay-title=null { spawn-sh "noctalia msg brightness-down"; }
 }
-"""

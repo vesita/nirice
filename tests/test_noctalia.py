@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from nirice.noctalia import NoctaliaController
 
 
@@ -84,7 +86,10 @@ def test_set_theme_updates_palette_and_mode(xdg: dict[str, Path]) -> None:
     assert not ok and "无效主题模式" in message
 
 
-def test_theme_templates_roundtrip(xdg: dict[str, Path]) -> None:
+def test_theme_templates_roundtrip(xdg: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    manifest = xdg["home"] / "builtin.toml"
+    manifest.write_text("[catalog.kitty]\n[catalog.starship]\n")
+    monkeypatch.setattr("nirice.noctalia.controller.BUILTIN_MANIFEST", manifest)
     _seed_settings(xdg)
     ctl = _controller(xdg)
 

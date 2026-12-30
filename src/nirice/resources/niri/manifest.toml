@@ -1,0 +1,13 @@
+default_animation = "snappy"
+
+[animations.arctic]
+description = "CachyOS 默认的弹簧流体动效（900~1000 刚度、200ms 缓动窗口开合）"
+
+[animations.snappy]
+description = "高刷电竞级极速响应（110ms 窗口开合、1600 刚度视口）"
+
+[animations.silky]
+description = "丝滑柔顺的长缓动（300ms ease-out-expo、低阻尼弹簧）"
+
+[animations.instant]
+description = "几乎无动效的瞬时切换（1ms 线性）"
